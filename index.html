@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menú Gourmet - El Buen Sazón</title>
+    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Courgette&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --rojo-brasa: #b71c1c;
+            --naranja-fuego: #e65100;
+            --amarillo-maiz: #ffb300;
+            --madera: #3e2723;
+        }
+
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { 
+            margin: 0; 
+            background: #1a0f0d; 
+            color: white;
+            /* Fondo de madera rústica general */
+            background-image: url('https://www.transparenttextures.com/patterns/dark-wood.png');
+        }
+
+        /* --- VISTA CLIENTE RÚSTICA --- */
+        #view-client { 
+            display: flex; flex-direction: column; align-items: center; padding-bottom: 50px;
+        }
+
+        .restaurant-header {
+            width: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 3px solid var(--naranja-fuego);
+        }
+
+        .restaurant-header h1 {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 3.5rem;
+            margin: 0;
+            color: var(--amarillo-maiz);
+            text-shadow: 3px 3px 0px var(--rojo-brasa);
+        }
+
+        .day-badge {
+            background: var(--rojo-brasa);
+            padding: 5px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+            border: 2px solid var(--amarillo-maiz);
+            animation: bounce 2s infinite;
+        }
+
+        /* Contenedor de Tarjetas */
+        .menu-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px; /* Separación entre tarjetas */
+            padding: 20px;
+        }
+
+        .card-rustica {
+            background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png'), linear-gradient(to bottom, #5d4037, #3e2723);
+            border: 8px solid #2d1b18;
+            border-radius: 20px;
+            padding: 5px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+            transform: rotate(-1deg);
+        }
+
+        .card-rustica:nth-child(even) { transform: rotate(1deg); }
+
+        .card-label {
+            background: var(--rojo-brasa);
+            color: var(--amarillo-maiz);
+            font-family: 'Permanent Marker', cursive;
+            padding: 10px;
+            text-align: center;
+            font-size: 1.5rem;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        /* Efecto Papel Pergamino */
+        .pergamino {
+            background: #f4e4bc;
+            background-image: url('https://www.transparenttextures.com/patterns/handmade-paper.png');
+            color: #2d1b18;
+            padding: 20px;
+            border-radius: 0 0 10px 10px;
+            min-height: 100px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        .pergamino ul { list-style: none; padding: 0; margin: 0; }
+        .pergamino li {
+            font-family: 'Courgette', cursive;
+            font-size: 1.3rem;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .price-text { font-family: 'Permanent Marker'; color: #b71c1c; font-size: 1.4rem; }
+
+        .agotado-text { 
+            text-decoration: line-through; 
+            color: #888; 
+            font-style: italic;
+        }
+
+        .stamp-agotado {
+            color: #b71c1c;
+            border: 3px solid #b71c1c;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            transform: rotate(-15deg);
+            font-weight: 900;
+            border-radius: 5px;
+        }
+
+        /* --- EDITOR --- */
+        #view-admin { display: none; background: #222; min-height: 100vh; padding: 20px; }
+        .admin-panel { max-width: 600px; margin: 0 auto; background: #333; padding: 20px; border-radius: 15px; }
+        .editor-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        input { padding: 12px; border-radius: 8px; border: none; flex: 1; }
+        .btn-stock { width: 50px; height: 50px; border-radius: 10px; border: none; cursor: pointer; }
+        .on { background: #2ecc71; } .off { background: #e74c3c; }
+
+        .btn-admin-floating {
+            position: fixed; bottom: 20px; right: 20px;
+            background: var(--naranja-fuego); color: white;
+            border: none; width: 60px; height: 60px; border-radius: 50%;
+            font-size: 1.5rem; cursor: pointer; z-index: 100;
+        }
+
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    </style>
+</head>
+<body>
+
+    <div id="view-client">
+        <header class="restaurant-header">
+            <h1>EL BUEN SAZÓN</h1>
+            <div class="day-badge" id="display-day">LUNES</div>
+        </header>
+
+        <div class="menu-container" id="menu-cards-list">
+            </div>
+
+        <button class="btn-admin-floating" onclick="accessAdmin()">⚙️</button>
+    </div>
+
+    <div id="view-admin">
+        <div class="admin-panel">
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px">
+                <h2 id="edit-title">Editor Lunes</h2>
+                <button onclick="exitAdmin()" style="background:var(--rojo-brasa); color:white; border:none; padding:10px; border-radius:8px;">Salir</button>
+            </div>
+
+            <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:10px; margin-bottom:20px">
+                <p>Configuración General:</p>
+                <div class="editor-row">
+                    <span>Clave:</span>
+                    <input type="text" id="admin-pass" onchange="updateGlobal('pass', this.value)">
+                </div>
+                <div class="editor-row">
+                    <input type="text" id="p1" placeholder="Precio Proteína" oninput="updateGlobal('price1', this.value)">
+                    <input type="text" id="p2" placeholder="Precio Especial" oninput="updateGlobal('price2', this.value)">
+                </div>
+                <button onclick="nextDay()" style="width:100%; padding:10px; background:var(--naranja-fuego); color:white; border:none; border-radius:8px; margin-top:10px">📅 CAMBIAR DÍA A EDITAR</button>
+            </div>
+
+            <div id="sections-editor"></div>
+        </div>
+    </div>
+
+<script>
+    const DRIVE_URL = "https://script.google.com/macros/s/AKfycbyubjBaIpWbHTjIk3aMBm6Zy3obyEBMtZoACPlQh_t2xxg7NbNVnPDePpkjqIGInag9Dw/exec"; 
+    
+    // Objeto principal que guarda TODO
+    let db = {
+        currentDay: "LUNES",
+        pass: "3762",
+        price1: "0",
+        price2: "0",
+        menus: {
+            "LUNES": { principio: [], proteina: [], especial: [], acompanamiento: [] },
+            "MARTES": { principio: [], proteina: [], especial: [], acompanamiento: [] },
+            "MIERCOLES": { principio: [], proteina: [], especial: [], acompanamiento: [] },
+            "JUEVES": { principio: [], proteina: [], especial: [], acompanamiento: [] },
+            "VIERNES": { principio: [], proteina: [], especial: [], acompanamiento: [] },
+            "SABADO": { principio: [], proteina: [], especial: [], acompanamiento: [] },
+            "DOMINGO": { principio: [], proteina: [], especial: [], acompanamiento: [] }
+        }
+    };
+
+    let isEditing = false;
+    let saveTimeout;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFromCloud();
+        setInterval(() => { if(!isEditing) loadFromCloud(); }, 15000);
+    });
+
+    async function loadFromCloud() {
+        try {
+            const res = await fetch(DRIVE_URL);
+            const data = await res.json();
+            if(data && data.menus) {
+                db = data;
+                renderClient();
+                if(isEditing) buildEditor();
+            }
+        } catch (e) { console.error("Error cargando"); }
+    }
+
+    async function saveToCloud() {
+        try {
+            await fetch(DRIVE_URL, { method: 'POST', body: JSON.stringify(db) });
+        } catch (e) { console.error("Error guardando"); }
+    }
+
+    function autoSave() {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(saveToCloud, 2000);
+    }
+
+    // --- RENDER CLIENTE ---
+    function renderClient() {
+        document.getElementById('display-day').textContent = db.currentDay;
+        const container = document.getElementById('menu-cards-list');
+        container.innerHTML = '';
+
+        const todayMenu = db.menus[db.currentDay];
+        const config = [
+            { id: 'principio', label: 'Principios' },
+            { id: 'proteina', label: 'Proteína', price: db.price1 },
+            { id: 'especial', label: 'Especial', price: db.price2 },
+            { id: 'acompanamiento', label: 'Extras' }
+        ];
+
+        config.forEach(sec => {
+            const items = todayMenu[sec.id] || [];
+            let listHtml = '';
+            items.forEach(item => {
+                const isAgotado = item.stock === false;
+                listHtml += `
+                    <li>
+                        <span class="${isAgotado ? 'agotado-text' : ''}">${item.name || '---'}</span>
+                        ${isAgotado ? '<span class="stamp-agotado">AGOTADO</span>' : ''}
+                    </li>`;
+            });
+
+            container.innerHTML += `
+                <div class="card-rustica">
+                    <div class="card-label">
+                        <span>${sec.label}</span>
+                        ${sec.price ? `<span class="price-text">$${sec.price}</span>` : ''}
+                    </div>
+                    <div class="pergamino">
+                        <ul>${listHtml || '<li>Próximamente...</li>'}</ul>
+                    </div>
+                </div>`;
+        });
+    }
+
+    // --- EDITOR ---
+    function buildEditor() {
+        document.getElementById('edit-title').textContent = "Editor " + db.currentDay;
+        document.getElementById('admin-pass').value = db.pass;
+        document.getElementById('p1').value = db.price1;
+        document.getElementById('p2').value = db.price2;
+
+        const container = document.getElementById('sections-editor');
+        container.innerHTML = '';
+
+        const todayMenu = db.menus[db.currentDay];
+
+        Object.keys(todayMenu).forEach(secId => {
+            let html = `<div style="margin-top:20px"><h4>${secId.toUpperCase()}</h4>`;
+            todayMenu[secId].forEach((item, i) => {
+                html += `
+                <div class="editor-row">
+                    <input type="text" value="${item.name}" oninput="db.menus['${db.currentDay}']['${secId}'][${i}].name=this.value; autoSave()">
+                    <button class="btn-stock ${item.stock ? 'on' : 'off'}" onclick="toggleStock('${secId}', ${i})">${item.stock ? '✔' : '✘'}</button>
+                    <button onclick="removeItem('${secId}', ${i})" style="color:red; background:none; border:none;">✕</button>
+                </div>`;
+            });
+            html += `<button onclick="addItem('${secId}')" style="width:100%; padding:5px; background:#444; color:white; border:none;">+ Añadir</button></div>`;
+            container.innerHTML += html;
+        });
+    }
+
+    function toggleStock(sec, i) {
+        db.menus[db.currentDay][sec][i].stock = !db.menus[db.currentDay][sec][i].stock;
+        buildEditor();
+        saveToCloud();
+    }
+
+    function addItem(sec) {
+        db.menus[db.currentDay][sec].push({name: "", stock: true});
+        buildEditor();
+    }
+
+    function removeItem(sec, i) {
+        db.menus[db.currentDay][sec].splice(i, 1);
+        buildEditor();
+        autoSave();
+    }
+
+    function updateGlobal(key, val) {
+        db[key] = val;
+        autoSave();
+    }
+
+    function nextDay() {
+        const dias = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+        let idx = dias.indexOf(db.currentDay);
+        db.currentDay = dias[(idx + 1) % dias.length];
+        buildEditor();
+        saveToCloud();
+    }
+
+    function accessAdmin() {
+        const p = prompt("Clave de edición:");
+        if(p === db.pass) {
+            isEditing = true;
+            document.getElementById('view-client').style.display = 'none';
+            document.getElementById('view-admin').style.display = 'block';
+            buildEditor();
+        } else { alert("Error"); }
+    }
+
+    function exitAdmin() {
+        isEditing = false;
+        document.getElementById('view-admin').style.display = 'none';
+        document.getElementById('view-client').style.display = 'flex';
+        renderClient();
+    }
+</script>
+</body>
+</html>
